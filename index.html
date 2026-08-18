@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VIBE - Find Your Vibe</title>
+    <!-- خطوط جوجل العصرية -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <!-- مكتبة أيقونات FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-color: #0f0f13;
+            --card-bg: #181820;
+            --card-border: rgba(255, 255, 255, 0.08);
+            --primary: #9d4edd;
+            --primary-glow: rgba(157, 78, 221, 0.3);
+            --accent: #f72585;
+            --text-main: #f8f9fa;
+            --text-muted: #adb5bd;
+            --radius: 24px;
+            --transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Tajawal', 'Plus Jakarta Sans', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+        }
+
+        /* حاوية التطبيق بحجم الجوال */
+        .app-container {
+            width: 100%;
+            max-width: 430px;
+            height: 100vh;
+            max-height: 900px;
+            background: var(--bg-color);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 0 50px rgba(0,0,0,0.8);
+            border: 1px solid var(--card-border);
+        }
+
+        @media (min-width: 431px) {
+            .app-container {
+                border-radius: 40px;
+                height: 85vh;
+            }
+        }
+
+        /* شاشات التطبيق */
+        .screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            padding: 24px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            transform: scale(0.97);
+            background: var(--bg-color);
+            z-index: 1;
+            overflow-y: auto;
+        }
+
+        .screen.active {
+            opacity: 1;
+            pointer-events: auto;
+            transform: scale(1);
+            z-index: 10;
+        }
+
+        /* رأس الشاشات */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .back-btn, .icon-btn {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            color: var(--text-main);
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .back-btn:hover, .icon-btn:hover {
+            border-color: var(--primary);
+            background: rgba(157, 78, 221, 0.1);
+        }
+
+        /* شاشة البداية */
+        .welcome-screen {
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            background: radial-gradient(circle at center, rgba(157, 78, 221, 0.15) 0%, transparent 70%);
+        }
+
+        .logo-box h1 {
+            font-size: 3.5rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            background: linear-gradient(135deg, #fff 30%, var(--primary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+        }
+
+        .logo-box p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            margin-bottom: 40px;
+            letter-spacing: 1px;
+        }
+
+        /* الأزرار العامة */
+        .main-btn {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 16px;
+            border-radius: var(--radius);
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 10px 25px var(--primary-glow);
+            transition: var(--transition);
+        }
+
+        .main-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* شاشة الأسئلة والاختبار */
+        .progress-bar-container {
+            width: 100%;
+            height: 6px;
+            background: var(--card-bg);
+            border-radius: 3px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            width: 20%;
+            transition: width 0.4s ease;
+        }
+
+        .question-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 24px;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .option-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            padding: 18px 14px;
+            border-radius: 18px;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+
+        .option-card:hover {
+            border-color: var(--primary);
+            background: rgba(157, 78, 221, 0.05);
+        }
+
+        .option-card.selected {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+            box-shadow: 0 5px 15px var(--primary-glow);
+        }
+
+        /* شاشة التحميل (AI Analysis) */
+        .loading-screen {
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .ai-pulse {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: white;
+            box-shadow: 0 0 0 0 var(--primary-glow);
+            animation: pulse 1.5s infinite;
+            margin-bottom: 24px;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(157, 78, 221, 0.7); }
+            70% { transform: scale(1.05); box-shadow: 0 0 0 20px rgba(157, 78, 221, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(157, 78, 221, 0); }
+        }
+
+        /* شاشة النتيجة */
+        .result-hero {
+            background: linear-gradient(135deg, rgba(157, 78, 221, 0.2), rgba(247, 37, 133, 0.1));
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius);
+            padding: 24px;
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .result-hero h2 {
+            font-size: 1rem;
+            color: var(--text-muted);
+            letter-spacing: 2px;
+            margin-bottom: 8px;
+        }
+
+        .result-hero h3 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 12px;
+        }
+
+        .result-hero p {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+
+        .suggestions-section h4 {
+            font-size: 1.2rem;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .suggestions-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .suggestion-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            padding: 16px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .suggestion-card i {
+            font-size: 1.5rem;
+            color: var(--primary);
+            background: rgba(157, 78, 221, 0.1);
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .suggestion-info h5 {
+            font-size: 1rem;
+            margin-bottom: 4px;
+        }
+
+        .suggestion-info p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+
+        .action-btn {
+            flex: 1;
+            padding: 14px;
+            border-radius: 16px;
+            border: 1px solid var(--card-border);
+            background: var(--card-bg);
+            color: var(--text-main);
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: var(--transition);
+        }
+
+        .action-btn:hover {
+            border-color: var(--primary);
+        }
+
+        /* نافذة الحساب الملف الشخصي */
+        .profile-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            padding: 20px;
+            border-radius: var(--radius);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .avatar-placeholder {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .history-item {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            padding: 14px 18px;
+            border-radius: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+
+        <!-- 1. شاشة البداية -->
+        <div id="welcomeScreen" class="screen active welcome-screen">
+            <div style="position: absolute; top: 24px; left: 24px;">
+                <button class="icon-btn" onclick="switchScreen('profileScreen')"><i class="fa-solid fa-user"></i></button>
+            </div>
+            <div class="logo-box">
+                <h1>VIBE</h1>
+                <p>Find your vibe.</p>
+            </div>
+            <div style="width: 100%; max-width: 280px;">
+                <button class="main-btn" onclick="startQuiz()">ابدئي</button>
+            </div>
+        </div>
+
+        <!-- 2. شاشة الاختبار -->
+        <div id="quizScreen" class="screen">
+            <div class="header">
+                <button class="back-btn" onclick="switchScreen('welcomeScreen')"><i class="fa-solid fa-arrow-right"></i></button>
+                <span id="questionCounter" style="color: var(--text-muted); font-size: 0.9rem;">السؤال 1 من 5</span>
+                <div style="width: 42px;"></div>
+            </div>
+
+            <div class="progress-bar-container">
+                <div id="progressBar" class="progress-bar"></div>
+            </div>
+
+            <h2 id="questionTitle" class="question-title">وش جوّك اليوم؟</h2>
+
+            <div id="optionsContainer" class="options-grid">
+                <!-- يتم تعبئتها ديناميكياً عبر الجافاسكريبت -->
+            </div>
+
+            <div style="margin-top: auto;">
+                <button id="nextQuestionBtn" class="main-btn" onclick="nextQuestion()" disabled style="opacity: 0.5;">التالي</button>
+            </div>
+        </div>
+
+        <!-- 3. شاشة تحليل الذكاء الاصطناعي -->
+        <div id="loadingScreen" class="screen loading-screen">
+            <div class="ai-pulse">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+            </div>
+            <h3 style="margin-bottom: 8px;">الذكاء الاصطناعي يحلل ذوقك...</h3>
+            <p style="color: var(--text-muted); font-size: 0.9rem;">جاري مزج الألوان، المزاج، والاختيارات لصنع نتيجتك الخاصة</p>
+        </div>
+
+        <!-- 4. شاشة النتيجة -->
+        <div id="resultScreen" class="screen">
+            <div class="header">
+                <button class="back-btn" onclick="switchScreen('welcomeScreen')"><i class="fa-solid fa-house"></i></button>
+                <span style="font-weight: 600;">النتيجة</span>
+                <button class="icon-btn" onclick="switchScreen('profileScreen')"><i class="fa-solid fa-bookmark"></i></button>
+            </div>
+
+            <div class="result-hero">
+                <h2>YOUR VIBE</h2>
+                <h3 id="resultTitle">Lavender Nostalgia 💜</h3>
+                <p id="resultDesc">أنتِ اليوم تميلين للهدوء مع لمسة رومانسية دافئة، تجمع بين الذكريات الجميلة والأناقة البسيطة.</p>
+            </div>
+
+            <div class="suggestions-section">
+                <h4><i class="fa-solid fa-sparkles" style="color: var(--primary);"></i> اقتراحات مخصصة لجوك:</h4>
+                <div class="suggestions-grid" id="suggestionsGrid">
+                    <!-- اقتراحات ديناميكية -->
+                </div>
+            </div>
+
+            <div class="action-buttons">
+                <button class="action-btn" onclick="shareVibe()"><i class="fa-solid fa-share-nodes"></i> مشاركة</button>
+                <button class="action-btn" onclick="startQuiz()"><i class="fa-solid fa-rotate-right"></i> إعادة الاختبار</button>
+            </div>
+        </div>
+
+        <!-- 5. شاشة الحساب والـ Vibes المحفوظة -->
+        <div id="profileScreen" class="screen">
+            <div class="header">
+                <button class="back-btn" onclick="switchScreen('welcomeScreen')"><i class="fa-solid fa-arrow-right"></i></button>
+                <span style="font-weight: 600;">حسابي</span>
+                <div style="width: 42px;"></div>
+            </div>
+
+            <div class="profile-card">
+                <div class="avatar-placeholder">V</div>
+                <div>
+                    <h4 style="margin-bottom: 4px;">مستخدم VIBE</h4>
+                    <p style="color: var(--text-muted); font-size: 0.85rem;">عضو نشط • VIBE Free</p>
+                </div>
+            </div>
+
+            <h4 style="margin-bottom: 16px; font-size: 1.1rem;">الـ Vibes المحفوظة</h4>
+            <div class="history-list" id="historyList">
+                <div class="history-item">
+                    <div>
+                        <h5 style="margin-bottom: 2px;">Lavender Nostalgia 💜</h5>
+                        <p style="color: var(--text-muted); font-size: 0.8rem;">قبل يومين</p>
+                    </div>
+                    <i class="fa-solid fa-chevron-left" style="color: var(--text-muted);"></i>
+                </div>
+            </div>
+
+            <div style="margin-top: 30px;">
+                <button class="main-btn" style="background: var(--card-bg); border: 1px solid var(--primary); color: var(--primary);">ترقية إلى VIBE PRO ✨</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // بيانات الأسئلة والاختيارات
+        const questions = [
+            {
+                title: "وش جوّك اليوم؟",
+                options: ["كيوت 🌸", "فخم ✨", "هادئ 🌿", "جريء 🔥", "غامض 🌌", "ناعم 🤍", "نوستالجيا 📻", "عشوائي 🎨"]
+            },
+            {
+                title: "وش المناسبة؟",
+                options: ["يوم عادي ☕", "طلعة 🚗", "حفلة 🎉", "سفر ✈️", "موعد 🕯️", "مناسبة رسمية 👔", "تصوير 📸", "بدون مناسبة 🛋️"]
+            },
+            {
+                title: "وش الألوان اللي تحبينها؟",
+                options: ["بنفسجي لافندر 💜", "أسود فخم 🖤", "بيج وأرضي 🤎", "وردي ناعم 🩷", "أخضر ميرمية 🍃", "أزرق سماوي 💙"]
+            },
+            {
+                title: "وش الأشياء اللي تميلين لها؟",
+                options: ["تصوير 📸", "قهوة ومقاهي ☕", "موسيقى 🎵", "أزياء وموضة 👗", "عناية وسبا 💅", "كتب وقراءة 📚"]
+            },
+            {
+                title: "الميزانية المقترحة للاقتراحات؟",
+                options: ["اقتصادي 🪙", "متوسط 💳", "فاخر بلا حدود 💎", "بدون شراء (أشياء مجانية) ✨"]
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let userAnswers = [];
+
+        // التنقل بين الشاشات
+        function switchScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        // بدء الاختبار
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            userAnswers = [];
+            loadQuestion();
+            switchScreen('quizScreen');
+        }
+
+        // تحميل السؤال الحالي
+        function loadQuestion() {
+            const q = questions[currentQuestionIndex];
+            document.getElementById('questionTitle').innerText = q.title;
+            document.getElementById('questionCounter').innerText = `السؤال ${currentQuestionIndex + 1} من ${questions.length}`;
+            document.getElementById('progressBar').style.width = `${((currentQuestionIndex + 1) / questions.length) * 100}%`;
+
+            const container = document.getElementById('optionsContainer');
+            container.innerHTML = '';
+
+            q.options.forEach(opt => {
+                const div = document.createElement('div');
+                div.className = 'option-card';
+                div.innerText = opt;
+                div.onclick = () => selectOption(div, opt);
+                container.appendChild(div);
+            });
+
+            document.getElementById('nextQuestionBtn').disabled = true;
+            document.getElementById('nextQuestionBtn').style.opacity = '0.5';
+        }
+
+        // اختيار إجابة
+        let selectedOptionValue = null;
+        function selectOption(element, value) {
+            document.querySelectorAll('.option-card').forEach(c => c.classList.remove('selected'));
+            element.classList.add('selected');
+            selectedOptionValue = value;
+            document.getElementById('nextQuestionBtn').disabled = false;
+            document.getElementById('nextQuestionBtn').style.opacity = '1';
+        }
+
+        // الانتقال للسؤال التالي أو النتيجة
+        function nextQuestion() {
+            if (!selectedOptionValue) return;
+            userAnswers.push(selectedOptionValue);
+            selectedOptionValue = null;
+
+            currentQuestionIndex++;
+            if (currentQuestionIndex < questions.length) {
+                loadQuestion();
+            } else {
+                showLoadingAndResult();
+            }
+        }
+
+        // شاشة التحليل وعرض النتيجة الديناميكية
+        function showLoadingAndResult() {
+            switchScreen('loadingScreen');
+            setTimeout(() => {
+                generateDynamicResult();
+                switchScreen('resultScreen');
+            }, 1800);
+        }
+
+        // خوارزمية محاكاة الذكاء الاصطناعي لإنشاء نتيجة مخصصة بناءً على الإجابات
+        function generateDynamicResult() {
+            const mood = userAnswers[0] || "هادئ";
+            const vibeNames = {
+                "كيوت 🌸": "Soft Pastel Dream 🌸",
+                "فخم ✨": "Midnight Luxury ✨",
+                "هادئ 🌿": "Zen Sanctuary 🌿",
+                "جريء 🔥": "Neon Edge 🔥",
+                "غامض 🌌": "Cosmic Noir 🌌",
+                "ناعم 🤍": "Ethereal Grace 🤍",
+                "نوستالجيا 📻": "Vintage Soul 📻",
+                "عشوائي 🎨": "Creative Chaos 🎨"
+            };
+
+            const title = vibeNames[mood] || "Custom Vibe ✨";
+            document.getElementById('resultTitle').innerText = title;
+            document.getElementById('resultDesc').innerText = `بناءً على اختيارك لجوك (${mood}) وتفضيلاتك، قمنا بتصميم هذا المزاج المتكامل ليناسب حالتك النفسية والنشاط المناسب لك اليوم.`;
+
+            // اقتراحات مخصصة بناءً على الإجابات
+            const grid = document.getElementById('suggestionsGrid');
+            grid.innerHTML = `
+                <div class="suggestion-card">
+                    <i class="fa-solid fa-palette"></i>
+                    <div class="suggestion-info">
+                        <h5>لوحة الألوان</h5>
+                        <p>درجات البنفسجي الدافئ مع اللؤلؤي الناعم</p>
+                    </div>
+                </div>
+                <div class="suggestion-card">
+                    <i class="fa-solid fa-shirt"></i>
+                    <div class="suggestion-info">
+                        <h5>اقتراح الستايل</h5>
+                        <p>ملابس مريحة وفضفاضة بقماش الكتان أو الصوف الخفيف</p>
+                    </div>
+                </div>
+                <div class="suggestion-card">
+                    <i class="fa-solid fa-mug-hot"></i>
+                    <div class="suggestion-info">
+                        <h5>المشروب النشاط</h5>
+                        <p>لاتيه دافئ مع قراءة كتاب هادئ في مقهى قريب</p>
+                    </div>
+                </div>
+                <div class="suggestion-card">
+                    <i class="fa-solid fa-music"></i>
+                    <div class="suggestion-info">
+                        <h5>الأغنية المناسبة</h5>
+                        <p>قائمة تشغيل إسترخاء ليلية هادئة</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        // محاكاة زر المشاركة
+        function shareVibe() {
+            if (navigator.share) {
+                navigator.share({
+                    title: 'VIBE Result',
+                    text: 'اكتشفت الـ Vibe الخاص بي اليوم عبر تطبيق VIBE!',
+                    url: window.location.href,
+                }).catch(() => {});
+            } else {
+                alert('تم نسخ رابط الـ Vibe بنجاح! جاهز للمشاركة على السناب والتيك توك 🚀');
+            }
+        }
+    </script>
+</body>
+</html>
